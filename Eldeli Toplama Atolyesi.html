@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kahraman Toplama Atölyesi</title>
+<meta name="claude:search" content="İlkokul öğrencileri için akıllı tahtada eldeli toplama alıştırması. Öğrenci renkli rakam tuşlarıyla elde yuvarlağını ve sonuç kutularını doldurur, kontrol eder. Koyu gri temalı matematik oyunu.">
+<style>
+:root{--bg:#2b2d30;--panel:#36393d;--line:#54585e;--ink:#f7f7f2;--soft:#c3c6cb;--gold:#ffd23f;--ok:#3ddc84;--bad:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.app{height:100%;min-height:600px;display:flex;flex-direction:column;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:clamp(18px,3.2vw,38px);color:var(--gold);line-height:1.15}
+h2{font-size:clamp(13px,1.8vw,22px);color:var(--soft);font-weight:400}
+.counter{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 16px;text-align:center;white-space:nowrap;font-size:clamp(14px,1.8vw,22px)}
+.counter b{color:var(--gold);font-size:1.6em}
+.stage{flex:1;min-height:0;overflow:auto;display:flex;background:var(--panel);border-radius:20px}
+.sum{margin:auto;padding:.1em;display:grid;grid-template-columns:1.5em 1.2em 1.2em;column-gap:.12em;row-gap:.06em;justify-items:center;align-items:center;line-height:1}
+.elde{grid-column:1;justify-self:end;font-size:.42em;white-space:nowrap;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0}
+.slot{background:var(--bg);border:.04em solid var(--ink);display:flex;align-items:center;justify-content:center;width:1.1em;height:1.15em;font-size:1em;border-radius:.1em}
+.carry{grid-column:2;width:1em;height:1em;border-radius:50%}
+.carry span{font-size:.7em}
+.slot.sel{border-color:var(--gold);box-shadow:0 0 0 .06em var(--gold);background:#4a4530}
+.slot.ok{border-color:var(--ok);color:var(--ok);box-shadow:none}
+.slot.bad{border-color:var(--bad);color:var(--bad);box-shadow:none}
+.plus{grid-column:1;color:var(--gold)}
+.bar{grid-column:1/-1;width:100%;height:.08em;background:var(--ink);border-radius:1em;margin:.04em 0}
+.msg{min-height:1.4em;text-align:center;font-size:clamp(15px,2.4vw,28px);font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(100%,760px);margin:0 auto}
+.pad button{height:clamp(46px,8vh,84px);border-radius:14px;font-size:clamp(26px,5vh,50px);font-weight:700;color:#17181a;box-shadow:0 4px 0 #0006}
+.tools{display:grid;grid-template-columns:repeat(7,auto);justify-content:center;gap:8px}
+.tools button{background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:clamp(44px,6.5vh,62px);padding:4px 16px;font-size:clamp(14px,1.8vw,21px);font-weight:700}
+.tools .main{background:var(--ok);border-color:var(--ok);color:#10261a}
+.tools .exit{background:#a83b3b;border-color:#a83b3b}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:clamp(12px,1.4vw,16px);color:var(--soft);border-top:1px solid var(--line);padding-top:5px}
+footer svg{width:20px;height:20px}
+.bye{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px;font-size:clamp(20px,3vw,34px)}
+.bye button{background:var(--ok);color:#10261a;border-radius:14px;padding:14px 30px;font-weight:700}
+@media(max-width:850px){.tools{grid-template-columns:repeat(4,1fr)}.tools button{padding:4px}.tools .main{grid-column:span 2}}
+@media(max-height:700px){.app{height:auto;min-height:100%}.stage{flex:none;height:max(300px,60vh)}}
+.tools{grid-template-columns:repeat(8,auto)}
+@media(max-width:1000px){.tools{grid-template-columns:repeat(4,1fr)}.tools button{padding:4px}.tools .main{grid-column:auto}}
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.fx i{opacity:.55;position:absolute;top:-20px;width:12px;height:18px;animation:fall linear forwards}
+.big{position:fixed;left:18%;top:42%;transform:translate(-50%,-50%);font-size:clamp(90px,24vmin,240px);pointer-events:none;z-index:6;animation:pop 1.6s forwards}
+.shake{animation:shake .5s}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{0%{scale:0;opacity:0}20%{scale:1.2;opacity:.3}35%{scale:1}80%{opacity:.3}100%{opacity:0}}
+@keyframes shake{20%,60%{translate:-14px}40%,80%{translate:14px}}
+@media(prefers-reduced-motion:reduce){.fx{display:none}.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>Kahraman Toplama Atölyesi</h1><h2>Eldeli Toplama İşlemi</h2></div>
+ <div class="counter">Soru <b id="no">1</b><br>⭐ Doğru: <span id="score">0</span></div>
+</header>
+<main class="stage" id="stage">
+ <div class="sum" id="sum">
+  <div class="elde">Elde ←</div>
+  <button class="slot carry" id="c" aria-label="Elde yuvarlağı"><span></span></button><div></div>
+  <div></div><div id="a1"></div><div id="a0"></div>
+  <div class="plus">+</div><div id="b1"></div><div id="b0"></div>
+  <div class="bar"></div>
+  <div></div>
+  <button class="slot" id="t" aria-label="Onlar basamağı kutusu"><span></span></button>
+  <button class="slot" id="o" aria-label="Birler basamağı kutusu"><span></span></button>
+ </div>
+</main>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="pad" id="pad"></div>
+<nav class="tools">
+ <button id="del">⌫ Sil</button>
+ <button class="main" id="check">✔ Kontrol Et</button>
+ <button id="next">➡ Yeni Soru</button>
+ <button id="small">➖ Küçült</button>
+ <button id="big">➕ Büyüt</button>
+ <button id="mute">🔊 Ses Açık</button>
+ <button id="full">⛶ Tam Ekran</button>
+ <button class="exit" id="exit">✖ Çıkış</button>
+</nav>
+<footer>
+ <strong>Harun KAHRAMAN</strong>
+ <svg viewBox="0 0 24 24" aria-label="Instagram" role="img"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".45" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#ig)"/><rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.2" fill="#fff"/></svg>
+ <span>herosnc66</span>
+</footer>
+</div>
+<div class="bye" id="bye" hidden>
+ <div>👋 Güle güle!</div><div id="result"></div>
+ <div>Programı kapatmak için sekmeyi kapatabilirsiniz.</div>
+ <button id="back">Geri dön</button>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const slots={o:$('o'),c:$('c'),t:$('t')};
+let q,val,sel,no=1,score=0,solved=false,zoom=1,last='23+18';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function make(){ // birler toplamı 10 ve üzeri, sonuç iki basamaklı
+  let a,b;
+  do{const x=rnd(2,9),y=rnd(10-x,9),m=rnd(1,7),n=rnd(1,8-m);a=m*10+x;b=n*10+y;}while(a+'+'+b===last);
+  last=a+'+'+b;return[a,b];
+}
+let sound=true,ac;
+function tone(f,at,len,type){
+  if(!sound)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||'triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len);
+  }catch(e){}
+}
+function speak(text){ // cihazda Türkçe ses varsa konuşur
+  const s=window.speechSynthesis;if(!sound||!s)return;
+  s.cancel();
+  const v=s.getVoices().find(x=>x.lang.toLowerCase().startsWith('tr'));
+  if(!v)return;
+  const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;s.speak(u);
+}
+function emoji(x){const d=document.createElement('div');d.className='big';d.textContent=x;document.body.appendChild(d);setTimeout(()=>d.remove(),1600);}
+function cheer(){
+  [523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35));
+  speak(['Harikasın kahraman!','Aferin sana!','Süpersin!','Çok güzel, doğru cevap!'][rnd(0,3)]);
+  emoji('🌟');
+  const box=document.createElement('div');box.className='fx';
+  for(let i=0;i<90;i++){const p=document.createElement('i');p.style.cssText='left:'+rnd(0,100)+'%;background:'+colors[rnd(0,9)]+';animation-duration:'+rnd(18,34)/10+'s;animation-delay:'+rnd(0,6)/10+'s';box.appendChild(p);}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4200);
+}
+function oops(){
+  tone(300,0,.25,'sine');tone(220,.2,.4,'sine');speak('Tekrar dene, yapabilirsin!');emoji('💪');
+  const s=$('sum');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
+}
+function say(text,color){$('msg').textContent=text;$('msg').style.color=color||'var(--soft)';}
+function select(k){sel=k;for(const i in slots)slots[i].classList.toggle('sel',i===k);}
+function put(k,v){val[k]=v;slots[k].firstChild.textContent=v;slots[k].classList.remove('ok','bad');}
+function load(pair){
+  q=pair;val={};solved=false;
+  [['a',q[0]],['b',q[1]]].forEach(([p,n])=>{$(p+'1').textContent=Math.floor(n/10);$(p+'0').textContent=n%10;});
+  for(const k in slots)put(k,'');
+  $('no').textContent=no;select('o');say('Önce birler basamağını topla.');
+}
+function digit(d){
+  if(solved)return;
+  tone(440+d*40,0,.12);
+  put(sel,String(d));
+  select(sel==='o'?'c':sel==='c'?'t':'t');
+  say(sel==='c'?'Eldeyi yuvarlağa yaz.':sel==='t'?'Onlar basamağını topla, eldeyi unutma!':'');
+}
+function check(){
+  if(solved)return;
+  const s=q[0]+q[1],ans={o:String(s%10),c:'1',t:String(Math.floor(s/10))};
+  const empty=['o','c','t'].find(k=>!val[k]);
+  if(empty){select(empty);say('Boş yer kaldı, önce hepsini doldur.','var(--gold)');tone(350,0,.2,'sine');speak('Boş yer kaldı.');return;}
+  const wrong=['o','c','t'].filter(k=>val[k]!==ans[k]);
+  for(const k in slots){slots[k].classList.remove('sel');slots[k].classList.add(wrong.includes(k)?'bad':'ok');}
+  if(wrong.length){sel=wrong[0];say('Tekrar dene! Kırmızı yerleri düzelt.','var(--bad)');oops();}
+  else{solved=true;score++;$('score').textContent=score;say('🎉 Harikasın kahraman! '+q[0]+' + '+q[1]+' = '+s,'var(--ok)');cheer();}
+}
+function fit(){
+  const s=$('stage');
+  $('sum').style.fontSize=Math.max(30,Math.min(s.clientWidth/4.4,s.clientHeight/5.3))*zoom+'px';
+}
+const colors=['#ff6b6b','#ff9f43','#ffd23f','#a8e063','#3ddc84','#2ed9c3','#54c7fc','#7c9cff','#c58cff','#ff85c0'];
+colors.forEach((c,d)=>{const b=document.createElement('button');b.textContent=d;b.style.background=c;b.onclick=()=>digit(d);$('pad').appendChild(b);});
+for(const k in slots)slots[k].onclick=()=>{if(!solved)select(k);};
+$('del').onclick=()=>{if(!solved){put(sel,'');select(sel);}};
+$('check').onclick=check;
+$('next').onclick=()=>{no++;load(make());};
+$('mute').onclick=()=>{sound=!sound;$('mute').textContent=sound?'🔊 Ses Açık':'🔇 Ses Kapalı';if(!sound&&window.speechSynthesis)speechSynthesis.cancel();};
+$('small').onclick=()=>{zoom=Math.max(.5,zoom-.1);fit();};
+$('big').onclick=()=>{zoom=Math.min(1.6,zoom+.1);fit();};
+$('full').onclick=()=>{
+  const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
+  const f=on?(d.exitFullscreen||d.webkitExitFullscreen):(e.requestFullscreen||e.webkitRequestFullscreen);
+  const no_=()=>say('Bu cihaz tam ekranı desteklemiyor.','var(--gold)');
+  if(!f)return no_();
+  const r=f.call(on?d:e);if(r&&r.catch)r.catch(no_);
+};
+$('exit').onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  $('result').textContent='Doğru çözülen soru: '+score;$('bye').hidden=false;
+  try{window.close();}catch(e){}
+};
+$('back').onclick=()=>{$('bye').hidden=true;};
+document.addEventListener('keydown',e=>{
+  if(!$('bye').hidden)return;
+  if(/^[0-9]$/.test(e.key))digit(+e.key);
+  else if(e.key==='Backspace')$('del').onclick();
+});
+new ResizeObserver(fit).observe($('stage'));
+load([23,18]);fit();
+})();
+</script>
+</body>
+</html>
