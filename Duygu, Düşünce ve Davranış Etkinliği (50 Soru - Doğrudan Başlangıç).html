@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duygu, Düşünce ve Davranış Etkinliği - 50 Soru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Çocuk dostu yuvarlak hatlı font) ve Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Yumuşak zıplama ve geçiş animasyonları */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* Seçenek butonları için 3D basılma hissi */
+        .btn-3d {
+            transition: all 0.14s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.12);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+        }
+        .btn-3d:disabled {
+            cursor: default;
+        }
+        /* Arka plan dekoratif daireler */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- Dekoratif Arka Plan -->
+    <div class="bg-blob bg-pink-300 w-72 h-72 top-[-50px] left-[-50px]"></div>
+    <div class="bg-blob bg-sky-300 w-96 h-96 bottom-[-80px] right-[-80px]"></div>
+    <div class="bg-blob bg-yellow-200 w-64 h-64 top-[40%] left-[20%]"></div>
+
+    <!-- Üst Araç Çubuğu -->
+    <header class="w-full max-w-7xl mx-auto px-4 pt-2.5 pb-1 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl sm:text-3xl">🌟</span>
+            <span class="font-display font-bold text-lg sm:text-xl text-indigo-900 tracking-wide">
+                Duygu, Düşünce ve Davranış
+            </span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="soundToggle" onclick="toggleSound()" class="flex items-center gap-1.5 bg-white/85 hover:bg-white backdrop-blur px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full shadow-sm border border-slate-200 text-sm font-bold text-slate-700 transition cursor-pointer" title="Sesi Aç / Kapat">
+                <span id="soundIcon" class="text-lg">🔊</span>
+                <span id="soundText" class="hidden sm:inline">Ses Açık</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana Kapsayıcı -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col justify-center">
+
+        <!-- 1. OYUN / SORU EKRANI (Sayfa açılır açılmaz görünür) -->
+        <section id="quizScreen" class="w-full flex flex-col gap-2.5 sm:gap-3.5 animate-pop">
+
+            <!-- Üst Bilgi Kutuları (Her soruda sabit görünür) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3">
+                <!-- Duygu Kartı -->
+                <div class="bg-rose-50/95 border-2 border-rose-300 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm flex items-start gap-2.5">
+                    <div class="bg-rose-200 text-rose-700 w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-xl sm:text-2xl shrink-0">
+                        💖
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-rose-700 text-sm sm:text-base leading-tight">Duygu</h3>
+                        <p class="text-[11px] sm:text-xs md:text-sm text-rose-900/90 font-semibold leading-snug mt-0.5">
+                            İçimizde hissettiğimiz mutluluk, üzüntü, korku, sevgi, heyecan gibi hislerdir.
+                        </p>
+                    </div>
+                </div>
+                <!-- Düşünce Kartı -->
+                <div class="bg-indigo-50/95 border-2 border-indigo-300 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm flex items-start gap-2.5">
+                    <div class="bg-indigo-200 text-indigo-700 w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-xl sm:text-2xl shrink-0">
+                        💡
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-indigo-700 text-sm sm:text-base leading-tight">Düşünce</h3>
+                        <p class="text-[11px] sm:text-xs md:text-sm text-indigo-900/90 font-semibold leading-snug mt-0.5">
+                            Aklımızdan geçen fikirler, planlar, istekler ve yorumlardır.
+                        </p>
+                    </div>
+                </div>
+                <!-- Davranış Kartı -->
+                <div class="bg-emerald-50/95 border-2 border-emerald-300 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm flex items-start gap-2.5">
+                    <div class="bg-emerald-200 text-emerald-700 w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-xl sm:text-2xl shrink-0">
+                        ✋
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-emerald-700 text-sm sm:text-base leading-tight">Davranış</h3>
+                        <p class="text-[11px] sm:text-xs md:text-sm text-emerald-900/90 font-semibold leading-snug mt-0.5">
+                            Yaptığımız, dışarıdan görülebilen veya duyulabilen eylemlerdir.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İlerleme Çubuğu ve Skor -->
+            <div class="bg-white/90 rounded-2xl px-4 py-2 sm:px-5 sm:py-2.5 shadow-sm border border-slate-200 flex items-center gap-3 sm:gap-4">
+                <div class="font-display font-bold text-indigo-900 text-sm sm:text-lg whitespace-nowrap">
+                    <span id="currentQuestionNum" class="text-indigo-600">1</span> / <span id="totalQuestionNum">50</span>
+                </div>
+                <div class="flex-1 bg-slate-200 rounded-full h-3 sm:h-4 overflow-hidden">
+                    <div id="progressBar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-full rounded-full transition-all duration-300" style="width: 2%;"></div>
+                </div>
+                <div class="flex items-center gap-2 text-xs sm:text-base font-bold whitespace-nowrap">
+                    <span class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">✓ <span id="scoreCorrect">0</span></span>
+                    <span class="text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-lg border border-rose-200">✕ <span id="scoreWrong">0</span></span>
+                </div>
+            </div>
+
+            <!-- Ana Soru Kartı -->
+            <div id="questionCard" class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-4 border-amber-300 p-5 sm:p-7 md:p-9 text-center flex flex-col items-center justify-center min-h-[145px] sm:min-h-[185px] relative mt-1">
+                <div class="absolute -top-3.5 bg-amber-400 text-amber-950 font-display font-bold text-xs sm:text-sm px-4 py-0.5 rounded-full shadow">
+                    ⭐ Cümleyi Oku ve Seç
+                </div>
+                <p id="questionText" class="font-display font-semibold text-2xl sm:text-3xl md:text-4xl lg:text-[2.6rem] text-slate-800 leading-snug sm:leading-relaxed max-w-5xl">
+                    Yükleniyor...
+                </p>
+            </div>
+
+            <!-- 3 Büyük Seçenek Butonu -->
+            <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
+                <!-- DUYGU Butonu -->
+                <button data-choice="Duygu" onclick="selectAnswer('Duygu', this)" class="option-btn btn-3d bg-white hover:bg-rose-50 border-4 border-rose-400 rounded-3xl p-4 sm:p-5 flex sm:flex-col items-center justify-center gap-3 sm:gap-1.5 cursor-pointer group">
+                    <span class="text-4xl sm:text-5xl group-hover:scale-110 transition-transform">💖</span>
+                    <span class="font-display font-bold text-2xl sm:text-3xl text-rose-700 tracking-wide">DUYGU</span>
+                </button>
+                <!-- DÜŞÜNCE Butonu -->
+                <button data-choice="Düşünce" onclick="selectAnswer('Düşünce', this)" class="option-btn btn-3d bg-white hover:bg-indigo-50 border-4 border-indigo-400 rounded-3xl p-4 sm:p-5 flex sm:flex-col items-center justify-center gap-3 sm:gap-1.5 cursor-pointer group">
+                    <span class="text-4xl sm:text-5xl group-hover:scale-110 transition-transform">💡</span>
+                    <span class="font-display font-bold text-2xl sm:text-3xl text-indigo-700 tracking-wide">DÜŞÜNCE</span>
+                </button>
+                <!-- DAVRANIŞ Butonu -->
+                <button data-choice="Davranış" onclick="selectAnswer('Davranış', this)" class="option-btn btn-3d bg-white hover:bg-emerald-50 border-4 border-emerald-400 rounded-3xl p-4 sm:p-5 flex sm:flex-col items-center justify-center gap-3 sm:gap-1.5 cursor-pointer group">
+                    <span class="text-4xl sm:text-5xl group-hover:scale-110 transition-transform">✋</span>
+                    <span class="font-display font-bold text-2xl sm:text-3xl text-emerald-700 tracking-wide">DAVRANIŞ</span>
+                </button>
+            </div>
+
+            <!-- Geri Bildirim & Sonraki Soru Alanı -->
+            <div id="feedbackBox" class="hidden rounded-2xl p-3.5 sm:p-4 border-2 flex-col sm:flex-row items-center justify-between gap-3 shadow-md animate-pop">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <span id="feedbackIcon" class="text-3xl sm:text-4xl shrink-0">🎉</span>
+                    <div>
+                        <h4 id="feedbackTitle" class="font-display font-bold text-lg sm:text-2xl">Harika!</h4>
+                        <p id="feedbackDesc" class="text-sm sm:text-base md:text-lg font-semibold mt-0.5"></p>
+                    </div>
+                </div>
+                <button id="nextBtn" onclick="nextQuestion()" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-base sm:text-xl px-7 py-2.5 sm:py-3 rounded-full shrink-0 cursor-pointer flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <span>Sonraki Soru</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- 2. BİTİŞ / SONUÇ EKRANI -->
+        <section id="resultScreen" class="hidden bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-4 border-amber-300 p-6 sm:p-10 text-center animate-pop max-w-3xl mx-auto w-full my-4">
+            <div id="resultStars" class="text-5xl sm:text-6xl mb-3 tracking-widest">
+                ⭐⭐⭐
+            </div>
+            <h2 id="resultTitle" class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-indigo-900 mb-2">
+                Tebrikler!
+            </h2>
+            <p id="resultMessage" class="text-base sm:text-xl text-slate-600 font-semibold mb-6">
+                50 sorunun tamamını tamamladın!
+            </p>
+
+            <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs sm:text-sm font-bold text-emerald-700 uppercase">Doğru</div>
+                    <div id="finalCorrect" class="font-display font-bold text-3xl sm:text-4xl text-emerald-600 mt-1">0</div>
+                </div>
+                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs sm:text-sm font-bold text-rose-700 uppercase">Yanlış</div>
+                    <div id="finalWrong" class="font-display font-bold text-3xl sm:text-4xl text-rose-600 mt-1">0</div>
+                </div>
+                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs sm:text-sm font-bold text-indigo-700 uppercase">Başarı</div>
+                    <div id="finalPercent" class="font-display font-bold text-3xl sm:text-4xl text-indigo-600 mt-1">%0</div>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display font-bold text-xl sm:text-2xl px-10 py-4 rounded-full shadow-lg cursor-pointer inline-flex items-center gap-2.5 justify-center">
+                <span>🔀</span>
+                <span>Karıştırıp Yeniden Başla</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Alt İmza -->
+    <footer class="w-full text-center py-2.5 px-4 mt-auto">
+        <p class="inline-block bg-white/65 backdrop-blur px-4 py-1 rounded-full text-xs sm:text-sm font-bold text-slate-600 border border-slate-200/80 shadow-sm">
+            Kahraman Ders Atölyesi | 2-A | @herosnc66
+        </p>
+    </footer>
+
+    <script>
+        // --- 50 SORULUK DENGELİ HAVUZ (17 Duygu, 16 Düşünce, 17 Davranış) ---
+        const allQuestions = [
+            // --- İLK 10 SORU (Görselden) ---
+            { text: "Arkadaşlarım sınavda başarılı olursa çok mutlu olurum.", answer: "Duygu", explanation: "Mutlu olmak içimizde hissettiğimiz bir histir, yani duygudur." },
+            { text: "En yakın arkadaşımın doğum gününe hediye alacağım.", answer: "Düşünce", explanation: "Henüz yapılmamış bir plan ve fikirdir, yani düşüncedir." },
+            { text: "Yarışmayı kazanan Betül'ü tebrik ettim.", answer: "Davranış", explanation: "Tebrik etmek yapılan ve görülen bir eylemdir, yani davranıştır." },
+            { text: "Arkadaşımdan dinlediğim şarkı hoşuma gitti.", answer: "Duygu", explanation: "Hoşa gitmek, beğenmek bir histir, yani duygudur." },
+            { text: "Ben de sınıfta öğrendiğim bir şarkıyı söyledim.", answer: "Davranış", explanation: "Şarkı söylemek yapılan bir eylemdir, yani davranıştır." },
+            { text: "Saygılı olan arkadaşlarımı çok seviyorum.", answer: "Duygu", explanation: "Sevmek içimizde hissettiğimiz bir duygudur." },
+            { text: "Sıra arkadaşımla kitaplarımızı değiştirdik.", answer: "Davranış", explanation: "Kitapları değiştirmek yapılan bir eylemdir, yani davranıştır." },
+            { text: "Zeynep benimle beslenmesini paylaştı.", answer: "Davranış", explanation: "Paylaşmak dışarıdan görülebilen bir davranıştır." },
+            { text: "Keşke seksek turnuvasını bizim sınıf kazansa.", answer: "Düşünce", explanation: "Bu bir dilek ve istektir, yani düşüncedir." },
+            { text: "Kardeşim askere giden abim için üzülüyordu.", answer: "Duygu", explanation: "Üzülmek içimizde hissettiğimiz bir histir, yani duygudur." },
+
+            // --- EK 13 DUYGU (Toplam 17 Duygu) ---
+            { text: "Karanlık odada tek başıma kalınca çok korktum.", answer: "Duygu", explanation: "Korkmak içimizde hissettiğimiz bir duygudur." },
+            { text: "Yavru kedinin sevimli hareketlerini görünce çok şaşırdım.", answer: "Duygu", explanation: "Şaşırmak aniden hissettiğimiz bir duygudur." },
+            { text: "Doğum günümde büyük bir sürpriz görünce çok heyecanlandım.", answer: "Duygu", explanation: "Heyecanlanmak içimizde oluşan bir duygudur." },
+            { text: "Okuma bayramında şiirimi ezbere okuyunca kendimle gurur duydum.", answer: "Duygu", explanation: "Gurur duymak güzel bir duygudur." },
+            { text: "Uzun zamandır göremediğim anneannemi çok özledim.", answer: "Duygu", explanation: "Özlemek kalbimizde hissettiğimiz bir duygudur." },
+            { text: "Resim defterim yırtıldığı için arkadaşıma biraz kırıldım.", answer: "Duygu", explanation: "Kırılmak, üzülmek bir duygudur." },
+            { text: "Geceleyin dışarıdan garip sesler gelince tedirgin oldum.", answer: "Duygu", explanation: "Tedirgin olmak içimizde hissettiğimiz bir endişe duygusudur." },
+            { text: "Yarışmada birinci olamadığı için çok mahcup oldu.", answer: "Duygu", explanation: "Mahcup olmak, utanmak bir duygudur." },
+            { text: "Köpeğimizin iyileştiğini duyunca içim çok rahatladı.", answer: "Duygu", explanation: "Rahatlamak içimizde hissettiğimiz bir duygudur." },
+            { text: "Yeni sınıf arkadaşımın güler yüzü beni çok sevindirdi.", answer: "Duygu", explanation: "Sevinmek mutlu bir duygudur." },
+            { text: "Sözümü kesen arkadaşıma biraz kızdım.", answer: "Duygu", explanation: "Kızmak içimizde hissettiğimiz bir duygudur." },
+            { text: "Ailemle pikniğe gideceğimiz için içim kıpır kıpır oldu.", answer: "Duygu", explanation: "İçinin kıpır kıpır olması neşe ve heyecan duygusudur." },
+            { text: "Büyükannesinin anlattığı masaldan çok etkilendi.", answer: "Duygu", explanation: "Etkilenmek içimizde oluşan bir histir, yani duygudur." },
+
+            // --- EK 14 DÜŞÜNCE (Toplam 16 Düşünce) ---
+            { text: "Büyüyünce insanları iyileştiren bir doktor olmak istiyorum.", answer: "Düşünce", explanation: "Gelecekle ilgili bir istek ve hayaldir, yani düşüncedir." },
+            { text: "Bence yarın hava güneşli ve sıcak olacak.", answer: "Düşünce", explanation: "Bir tahmin ve fikir belirtir, yani düşüncedir." },
+            { text: "Hafta sonu babamla uçurtma uçurmayı planlıyorum.", answer: "Düşünce", explanation: "Yapılacak bir planı anlatır, yani düşüncedir." },
+            { text: "Keşke tatil biraz daha uzun sürseydi.", answer: "Düşünce", explanation: "Bir dilek ve istektir, yani düşüncedir." },
+            { text: "Kitap okumak bence insanı çok geliştirir.", answer: "Düşünce", explanation: "Kişisel bir fikir ve yorumdur, yani düşüncedir." },
+            { text: "Bu matematik probleminin cevabı sanırım 45 olacak.", answer: "Düşünce", explanation: "Akıl yürütme ve tahmindir, yani düşüncedir." },
+            { text: "Yaz tatilinde yüzme kursuna yazılmayı düşünüyorum.", answer: "Düşünce", explanation: "Aklımızdan geçen bir plandır, yani düşüncedir." },
+            { text: "Bence sınıfımızı temiz tutmak hepimizin görevidir.", answer: "Düşünce", explanation: "Bir fikir ve görüştür, yani düşüncedir." },
+            { text: "Sence hangi oyun daha eğlenceli?", answer: "Düşünce", explanation: "Karşıdakinin fikrini soran bir düşünce cümlesidir." },
+            { text: "Eğer kanatlarım olsaydı bulutların üstünde uçardım.", answer: "Düşünce", explanation: "Kurulan bir hayaldir, yani düşüncedir." },
+            { text: "Okul bahçesine daha çok ağaç dikilmesi gerekir.", answer: "Düşünce", explanation: "Bir öneri ve fikirdir, yani düşüncedir." },
+            { text: "Bu akşam erken uyursam yarın dinç uyanırım.", answer: "Düşünce", explanation: "Bir çıkarım ve plandır, yani düşüncedir." },
+            { text: "Arkadaşımın yeni saç modeli ona çok yakışmış bence.", answer: "Düşünce", explanation: "Kişisel bir beğeni yorumu ve fikirdir." },
+            { text: "Yarınki Türkçe dersinde masal okuyacağımızı tahmin ediyorum.", answer: "Düşünce", explanation: "Tahmin etmek zihinde oluşan bir düşüncedir." },
+
+            // --- EK 13 DAVRANIŞ (Toplam 17 Davranış) ---
+            { text: "Yerdeki çöpü alıp çöp kutusuna attım.", answer: "Davranış", explanation: "Çöpü atmak yapılan ve görülen bir eylemdir." },
+            { text: "Yaşlı amcaya otobüste yer verdim.", answer: "Davranış", explanation: "Yer vermek yapılan güzel bir davranıştır." },
+            { text: "Okuldan eve gelince ellerimi sabunla yıkadım.", answer: "Davranış", explanation: "El yıkamak yapılan bir eylemdir, yani davranıştır." },
+            { text: "Sokaktaki aç kediye bir kap süt verdim.", answer: "Davranış", explanation: "Süt vermek dışarıdan görülebilen bir davranıştır." },
+            { text: "Teneffüste arkadaşlarımla ip atladık.", answer: "Davranış", explanation: "İp atlamak yapılan bir eylemdir." },
+            { text: "Ödevlerimi bitirdikten sonra çantamı hazırladım.", answer: "Davranış", explanation: "Çanta hazırlamak yapılan bir iştir, yani davranıştır." },
+            { text: "Öğretmenimin sorusunu cevaplamak için parmak kaldırdım.", answer: "Davranış", explanation: "Parmak kaldırmak görülebilen bir davranıştır." },
+            { text: "Yanlışlıkla arkadaşımın kalemini düşürdüm ve özür diledim.", answer: "Davranış", explanation: "Özür dilemek yapılan bir davranıştır." },
+            { text: "Akşam yemeğinden sonra dişlerimi güzelce fırçaladım.", answer: "Davranış", explanation: "Diş fırçalamak yapılan bir eylemdir." },
+            { text: "Bahçedeki çiçekleri kurumaması için suladım.", answer: "Davranış", explanation: "Çiçek sulamak yapılan bir davranıştır." },
+            { text: "Sınıfa girince arkadaşlarıma günaydın dedim.", answer: "Davranış", explanation: "Selam vermek yapılan bir davranıştır." },
+            { text: "Yere düşen küçük kardeşimin elinden tutup kaldırdım.", answer: "Davranış", explanation: "Yardım edip kaldırmak yapılan bir davranıştır." },
+            { text: "Kütüphanede yüksek sesle konuşmayıp sessizce kitap okudum.", answer: "Davranış", explanation: "Sessizce kitap okumak yapılan bir davranıştır." }
+        ];
+
+        // --- DURUM DEĞİŞKENLERİ ---
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let answered = false;
+        let soundEnabled = true;
+
+        // --- WEB AUDIO API SES SENTEZLEYİCİ ---
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            } else if (type === 'correct') {
+                const freqs = [523.25, 659.25, 783.99, 1046.50];
+                freqs.forEach((f, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.065);
+                    gain.gain.setValueAtTime(0.18, now + i * 0.065);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.065 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.065);
+                    osc.stop(now + i * 0.065 + 0.36);
+                });
+            } else if (type === 'wrong') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.linearRampToValueAtTime(175, now + 0.25);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'finish') {
+                const notes = [523.25, 659.25, 783.99, 659.25, 1046.50];
+                const times = [0, 0.12, 0.24, 0.36, 0.48];
+                notes.forEach((f, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + times[i]);
+                    gain.gain.setValueAtTime(0.2, now + times[i]);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + times[i] + 0.4);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + times[i]);
+                    osc.stop(now + times[i] + 0.42);
+                });
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundText').textContent = soundEnabled ? 'Ses Açık' : 'Ses Kapalı';
+            if (soundEnabled) playSound('click');
+        }
+
+        // --- FISHER-YATES KARIŞTIRMA ALGORİTMASI ---
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // --- OYUNU BAŞLAT ---
+        function startQuiz() {
+            activeQuestions = shuffleArray(allQuestions);
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+
+            document.getElementById('resultScreen').classList.add('hidden');
+            const quizScreen = document.getElementById('quizScreen');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('flex');
+
+            document.getElementById('totalQuestionNum').textContent = activeQuestions.length;
+            updateScores();
+            loadQuestion();
+        }
+
+        // --- SORU YÜKLE ---
+        function loadQuestion() {
+            answered = false;
+            const q = activeQuestions[currentIndex];
+
+            document.getElementById('currentQuestionNum').textContent = currentIndex + 1;
+            document.getElementById('progressBar').style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
+
+            const qCard = document.getElementById('questionCard');
+            qCard.classList.remove('animate-pop');
+            void qCard.offsetWidth;
+            qCard.classList.add('animate-pop');
+            document.getElementById('questionText').textContent = q.text;
+
+            // Butonları sıfırla
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove(
+                    'bg-emerald-500', 'bg-rose-500', 'border-emerald-600', 'border-rose-600',
+                    'animate-shake', 'ring-4', 'ring-emerald-300', 'ring-rose-300', 'opacity-45'
+                );
+                const choice = btn.dataset.choice;
+                btn.classList.add('bg-white');
+                const label = btn.querySelector('span:last-child');
+                if (choice === 'Duygu') {
+                    btn.classList.add('border-rose-400', 'hover:bg-rose-50');
+                    label.className = 'font-display font-bold text-2xl sm:text-3xl text-rose-700 tracking-wide';
+                } else if (choice === 'Düşünce') {
+                    btn.classList.add('border-indigo-400', 'hover:bg-indigo-50');
+                    label.className = 'font-display font-bold text-2xl sm:text-3xl text-indigo-700 tracking-wide';
+                } else {
+                    btn.classList.add('border-emerald-400', 'hover:bg-emerald-50');
+                    label.className = 'font-display font-bold text-2xl sm:text-3xl text-emerald-700 tracking-wide';
+                }
+            });
+
+            // Geri bildirim kutusunu gizle
+            const fb = document.getElementById('feedbackBox');
+            fb.classList.add('hidden');
+            fb.classList.remove('flex');
+
+            const nextBtnSpan = document.querySelector('#nextBtn span:first-child');
+            nextBtnSpan.textContent = currentIndex === activeQuestions.length - 1 ? 'Sonuçları Gör' : 'Sonraki Soru';
+        }
+
+        // --- CEVAP SEÇİMİ ---
+        function selectAnswer(choice, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = choice === q.answer;
+            const buttons = document.querySelectorAll('.option-btn');
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-rose-50', 'hover:bg-indigo-50', 'hover:bg-emerald-50');
+                const btnChoice = btn.dataset.choice;
+                const label = btn.querySelector('span:last-child');
+
+                if (btnChoice === q.answer) {
+                    btn.classList.remove('bg-white', 'border-rose-400', 'border-indigo-400', 'border-emerald-400');
+                    btn.classList.add('bg-emerald-500', 'border-emerald-600', 'ring-4', 'ring-emerald-300');
+                    label.className = 'font-display font-bold text-2xl sm:text-3xl text-white tracking-wide';
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('bg-white', 'border-rose-400', 'border-indigo-400', 'border-emerald-400');
+                    btn.classList.add('bg-rose-500', 'border-rose-600', 'ring-4', 'ring-rose-300', 'animate-shake');
+                    label.className = 'font-display font-bold text-2xl sm:text-3xl text-white tracking-wide';
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            const fb = document.getElementById('feedbackBox');
+            const fbIcon = document.getElementById('feedbackIcon');
+            const fbTitle = document.getElementById('feedbackTitle');
+            const fbDesc = document.getElementById('feedbackDesc');
+
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-rose-50', 'border-rose-400', 'text-rose-900');
+            fb.classList.add('flex');
+
+            if (isCorrect) {
+                correctCount++;
+                playSound('correct');
+                fb.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = 'Harika! Doğru Cevap!';
+                fbDesc.textContent = q.explanation;
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 45, spread: 60, origin: { y: 0.72 } });
+                }
+            } else {
+                wrongCount++;
+                playSound('wrong');
+                fb.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                fbIcon.textContent = '🤔';
+                fbTitle.textContent = `Doğru Cevap: ${q.answer.toLocaleUpperCase('tr-TR')}`;
+                fbDesc.textContent = q.explanation;
+            }
+
+            updateScores();
+        }
+
+        function updateScores() {
+            document.getElementById('scoreCorrect').textContent = correctCount;
+            document.getElementById('scoreWrong').textContent = wrongCount;
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // --- SONUÇ EKRANI ---
+        function showResults() {
+            playSound('finish');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('flex');
+            const res = document.getElementById('resultScreen');
+            res.classList.remove('hidden');
+
+            const total = activeQuestions.length;
+            const percent = Math.round((correctCount / total) * 100);
+
+            document.getElementById('finalCorrect').textContent = correctCount;
+            document.getElementById('finalWrong').textContent = wrongCount;
+            document.getElementById('finalPercent').textContent = `%${percent}`;
+
+            let stars = '⭐';
+            let title = 'Güzel Deneme!';
+            let msg = 'Biraz daha pratik yaparak harikalar yaratabilirsin!';
+
+            if (percent === 100) {
+                stars = '⭐⭐⭐';
+                title = 'Muhteşemsin! Tam Puan!';
+                msg = '50 sorunun tamamını doğru bildin!';
+            } else if (percent >= 80) {
+                stars = '⭐⭐⭐';
+                title = 'Harikasın! Çok Başarılı!';
+                msg = 'Konuyu çok iyi anlamışsın, tebrikler!';
+            } else if (percent >= 50) {
+                stars = '⭐⭐';
+                title = 'Aferin! İyi Gidiyorsun!';
+                msg = 'Karıştırıp yeniden oynayarak puanını yükseltebilirsin.';
+            }
+
+            document.getElementById('resultStars').textContent = stars;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = msg;
+
+            if (percent >= 50 && typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 90, origin: { y: 0.5 } });
+            }
+        }
+
+        // --- KLAVYE DESTEĞİ (Enter veya Space ile sonraki soru) ---
+        document.addEventListener('keydown', (e) => {
+            if (answered && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        // --- SAYFA AÇILDIĞINDA DOĞRUDAN BAŞLAT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            startQuiz();
+        });
+    </script>
+</body>
+</html>
